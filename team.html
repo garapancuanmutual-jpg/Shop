@@ -471,9 +471,10 @@ body{
 </nav>
 
 <script>
-// USER ID - ini harus diambil dari auth atau localStorage
-// Untuk demo, kita anggap user sudah login dan ID disimpan di localStorage
-let currentUserId = localStorage.getItem('userId') || 'user_default_id';
+// ============================================
+// PERBAIKAN: AMBIL USER ID DARI DUA KUNCI
+// ============================================
+let currentUserId = localStorage.getItem('foxconn_userId') || localStorage.getItem('userId') || null;
 let currentUserInviteCode = localStorage.getItem('inviteCode') || 'X9YJT';
 
 // Format angka untuk display
@@ -640,19 +641,28 @@ function viewLevel(level){
 
 // Event listeners
 document.addEventListener('DOMContentLoaded', function() {
-    // Coba ambil user ID dari URL atau localStorage
+    // ============================================
+    // PERBAIKAN: AMBIL USER ID DARI URL ATAU STORAGE
+    // ============================================
     const urlParams = new URLSearchParams(window.location.search);
     const userIdFromUrl = urlParams.get('userId');
     
     if (userIdFromUrl) {
         currentUserId = userIdFromUrl;
+        // Simpan ke dua kunci agar kompatibel dengan semua halaman
+        localStorage.setItem('foxconn_userId', userIdFromUrl);
         localStorage.setItem('userId', userIdFromUrl);
-    } else if (!localStorage.getItem('userId')) {
-        // Jika tidak ada user ID, redirect ke login
+    } else {
+        // Coba ambil dari storage, prioritaskan foxconn_userId (yang dipakai halaman lain)
+        currentUserId = localStorage.getItem('foxconn_userId') || localStorage.getItem('userId');
+    }
+
+    // Jika tetap tidak ada userId, redirect ke login
+    if (!currentUserId) {
         window.location.href = 'login.html';
         return;
     }
-    
+
     // Setup copy button
     document.getElementById("copyBtn").onclick = function() {
         const code = document.getElementById('inviteCode').textContent;
